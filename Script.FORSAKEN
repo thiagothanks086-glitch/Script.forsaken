@@ -1,245 +1,81 @@
--- // Rayfield UI Initialization \\ --
-local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))() 
 
 local Window = Rayfield:CreateWindow({
-   Name = "Forsaken HACKED|BY THAGO VITULAS H",
-   LoadingTitle = "Forsaken HACKS ",
-   LoadingSubtitle = "by THIAGO 🇵🇪",
+   Name = "THIAGO XD Hub",
+   LoadingTitle = "Loading MODS...",
+   LoadingSubtitle = BY THIAGOHACKER MOD🇵🇪VITULAS",
    ConfigurationSaving = {
       Enabled = false
    },
    Discord = {
       Enabled = false
    },
-   KeySystem = false -- Keyless system as requested
+   KeySystem = false
 })
 
--- // Script Prerequisites & Validation \\ --
-if workspace.DistributedGameTime < 3 then
-    task.wait(3 - workspace.DistributedGameTime)
-end
+local Tab = Window:CreateTab("Utilities", 4483362458)
 
-if game.CoreGui:FindFirstChild("Plus") then
-    Rayfield:Notify({Title = "READY👀", Content = "Script is already running!", Duration = 5})
-elseif game.GameId == 6331902150 or game.GameId == 7464167604 or workspace:GetAttribute("ServerType") then
-    local flag = Instance.new("BoolValue", game.CoreGui)
-    flag.Name = "Plus"
-else
-    Rayfield:Notify({Title = "JA🇵🇪", Content = "JAJAJA AQUI NO FUNCIONA XD.", Duration = 5})
-    return
-end
+local infiniteStaminaEnabled = false
 
--- Anti-AFK
-game:GetService("Players").LocalPlayer.Idled:Connect(function()
-    game:GetService("VirtualUser"):ClickButton2(Vector2.new())
-end)
+-- Button 1: Infinite Stamina
+Tab:CreateButton({
+   Name = "Infinite Stamina",
+   Callback = function()
+       if infiniteStaminaEnabled then 
+           Rayfield:Notify({Title = "Status", Content = "Infinite Stamina is already active!", Duration = 2})
+           return 
+       end
+       
+       infiniteStaminaEnabled = true
+       
+       Rayfield:Notify({
+          Title = "Active",
+          Content = "Infinite Stamina has been activated.",
+          Duration = 3,
+          Image = 4483362458,
+       })
 
--- General Variables
-local Players = game:GetService("Players")
-local LocalPlayer = Players.LocalPlayer
-local LocalCharacter = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
-local LocalHumanoid = LocalCharacter:WaitForChild("Humanoid", 5)
-local LocalRoot = LocalCharacter:WaitForChild("HumanoidRootPart", 5)
-local SpeedMultipliers = LocalCharacter:WaitForChild("SpeedMultipliers", 5)
-local PlayerGui = LocalPlayer:WaitForChild("PlayerGui", 20)
-local Lighting = game:GetService("Lighting")
-local InGame = workspace:WaitForChild("Map", 5):WaitForChild("Ingame", 5)
-local GameMap = InGame:FindFirstChild("Map")
-
--- Feature Runtime Configuration States
-local Settings = {
-    AutoPickup = false,
-    DisableKillerWalls = false,
-    DisableToxicTrails = false,
-    DisableFootprints = false,
-    SmallerSpikes = false,
-    AntiSlowness = false,
-    ControllableDash = false,
-    HideInjury = false
-}
-
--- // UI Tabs Setup \\ --
-local AutomationTab = Window:CreateTab("Automation", 4483362458)
-local FeaturesTab = Window:CreateTab("Features", 4483362458)
-local VisualsTab = Window:CreateTab("Visuals", 4483362458)
-
--- // AUTOMATION TAB ELEMENTS \\ --
-AutomationTab:CreateToggle({
-   Name = "Auto-Pickup Nearby Items",
-   CurrentValue = false,
-   Flag = "AutoPickupToggle",
-   Callback = function(Value)
-      Settings.AutoPickup = Value
+       task.spawn(function()
+           while infiniteStaminaEnabled do
+               local player = game.Players.LocalPlayer
+               if player and player:FindFirstChild("Stamina") then
+                   player.Stamina.Value = 100
+               elseif player.Character and player.Character:FindFirstChild("Stamina") then
+                   player.Character.Stamina.Value = 100
+               end
+               task.wait(0.1)
+           end
+       end)
    end,
 })
 
--- Loop running in background for Auto-Pickup
-task.spawn(function()
-    while task.wait(0.5) do
-        if Settings.AutoPickup and LocalRoot and workspace:FindFirstChild("Items") then
-            for _, item in workspace.Items:GetChildren() do
-                if item:IsA("Model") and item:FindFirstChild("HumanoidRootPart") then
-                    local distance = (LocalRoot.Position - item.HumanoidRootPart.Position).Magnitude
-                    if distance < 15 then
-                        local prompt = item:FindFirstChildOfClass("ProximityPrompt") or item:GetDescendants()
-                        if type(prompt) == "table" then
-                            for _, v in prompt do if v:IsA("ProximityPrompt") then fireproximityprompt(v) end end
-                        elseif prompt and prompt:IsA("ProximityPrompt") then
-                            fireproximityprompt(prompt)
-                        end
-                    end
-                end
-            end
-        end
-    end
-end)
-
--- // FEATURES TAB ELEMENTS \\ --
-FeaturesTab:CreateToggle({
-   Name = "Anti-Slowness (Remove Debuffs)",
-   CurrentValue = false,
-   Flag = "AntiSlownessToggle",
-   Callback = function(Value)
-      Settings.AntiSlowness = Value
+-- Button 2: Remove Fog
+Tab:CreateButton({
+   Name = "Remove Fog",
+   Callback = function()
+       local Lighting = game:GetService("Lighting")
+       
+       Lighting.FogEnd = 999999
+       Lighting.FogStart = 999999
+       
+       for _, obj in pairs(Lighting:GetChildren()) do
+           if obj:IsA("Atmosphere") then
+               obj:Destroy()
+           end
+       end
+       
+       Rayfield:Notify({
+          Title = "Cleared",
+          Content = "Fog has been removed.",
+          Duration = 3,
+          Image = 4483362458,
+       })
    end,
 })
 
-local function CleanDebuffs(child)
-    if Settings.AntiSlowness and child:IsA("NumberValue") then
-        if child.Name == "DirectionalMovement" or child.Name == "FixingGenerator" then
-            if child.Value < 1 then child.Value = 1 end
-        elseif child.Value > 0.05 and child.Value < 1 then
-            child:Destroy()
-        end
-    end
-end
-
-if SpeedMultipliers then
-    for _, child in SpeedMultipliers:GetChildren() do CleanDebuffs(child) end
-    SpeedMultipliers.ChildAdded:Connect(CleanDebuffs)
-end
-
-FeaturesTab:CreateToggle({
-   Name = "Controllable Dash (Coolkidd)",
-   CurrentValue = false,
-   Flag = "ControllableDashToggle",
-   Callback = function(Value)
-      Settings.ControllableDash = Value
-   end,
+Rayfield:Notify({
+   Title = "Forsaken Script",
+   Content = "Loaded successfully.",
+   Duration = 4,
+   Image = 4483362458,
 })
-
-local function SetupDashControl(child)
-    if child:IsA("LinearVelocity") and LocalHumanoid then
-        local originalMag = child.LineDirection.Magnitude
-        local function update()
-            if Settings.ControllableDash and LocalHumanoid.MoveDirection.Magnitude > 0 then
-                child.LineDirection = LocalHumanoid.MoveDirection * originalMag
-            end
-        end
-        update()
-        LocalHumanoid:GetPropertyChangedSignal("MoveDirection"):Connect(update)
-    end
-end
-
-if LocalRoot then LocalRoot.ChildAdded:Connect(SetupDashControl) end
-
-FeaturesTab:CreateToggle({
-   Name = "Disable Killer Walls (Red Walls)",
-   CurrentValue = false,
-   Flag = "DisableKillerWallsToggle",
-   Callback = function(Value)
-      Settings.DisableKillerWalls = Value
-      if GameMap then
-          local KillerDoors = GameMap:FindFirstChild("KillerDoors", true) or GameMap:FindFirstChild("Killer Doors", true)
-          if KillerDoors then
-              for _, door in KillerDoors:GetChildren() do
-                  if door:IsA("BasePart") then
-                      door.CanCollide = not Value
-                      door.Color = Value and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 0, 0)
-                  end
-              end
-          end
-      end
-   end,
-})
-
-FeaturesTab:CreateToggle({
-   Name = "Disable John Doe's Toxic Trails",
-   CurrentValue = false,
-   Flag = "DisableToxicTrailsToggle",
-   Callback = function(Value)
-      Settings.DisableToxicTrails = Value
-      if InGame then
-          for _, obj in InGame:GetChildren() do
-              if obj:IsA("Folder") and obj.Name:find("JohnDoeTrail") then
-                  for _, part in obj:GetChildren() do
-                      if part:IsA("BasePart") then part.CanTouch = not Value end
-                  end
-              end
-          end
-      end
-   end,
-})
-
-FeaturesTab:CreateToggle({
-   Name = "Disable John Doe's Footprints",
-   CurrentValue = false,
-   Flag = "DisableFootprintsToggle",
-   Callback = function(Value)
-      Settings.DisableFootprints = Value
-      if InGame then
-          for _, obj in InGame:GetChildren() do
-              if obj:IsA("Folder") and obj.Name:find("Shadows") then
-                  for _, part in obj:GetChildren() do
-                      if part:IsA("BasePart") then part.CanTouch = not Value end
-                  end
-              end
-          end
-      end
-   end,
-})
-
-FeaturesTab:CreateToggle({
-   Name = "Smaller Spike Hitboxes",
-   CurrentValue = false,
-   Flag = "SmallerSpikesToggle",
-   Callback = function(Value)
-      Settings.SmallerSpikes = Value
-      if InGame then
-          for _, obj in InGame:GetChildren() do
-              if obj.Name == "SpikeCollision" and obj:IsA("BasePart") then
-                  obj.Size = Value and Vector3.new(10, 3.25, 3.25) or Vector3.new(11, 5, 5)
-                  obj.Shape = Value and Enum.PartType.Cylinder or Enum.PartType.Block
-              end
-          end
-      end
-   end,
-})
-
--- // VISUALS TAB ELEMENTS \\ --
-VisualsTab:CreateToggle({
-   Name = "Hide Injury Flash & Screen Vignette",
-   CurrentValue = false,
-   Flag = "HideInjuryToggle",
-   Callback = function(Value)
-      Settings.HideInjury = Value
-      local TempUI = PlayerGui:FindFirstChild("TemporaryUI")
-      if TempUI then
-          for _, effect in TempUI:GetDescendants() do
-              if effect.Name == "redFlash" or effect.Name == "injuredVignette" then
-                  effect.Visible = not Value
-              end
-          end
-      end
-      local desat = Lighting:FindFirstChild("HealthDesaturation")
-      if desat then desat.Enabled = not Value end
-   end,
-})
-
-Lighting.ChildAdded:Connect(function(child)
-    if child.Name == "HealthDesaturation" then
-        child.Enabled = not Settings.HideInjury
-    end
-end)
-
-Rayfield:Notify({Title = "SucCESS🇵🇪", Content = "THIAGO IS HERE!", Duration = 3})
